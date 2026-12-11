@@ -24,17 +24,26 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <header class="bg-white border-b border-slate-200 py-6 px-4">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      <div>
-        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Comparador de Programas Electorales</h1>
-        <p class="text-sm font-medium text-slate-500 mt-1">ArgElecciones ToolBox — Presidenciales Argentina</p>
-      </div>
-      <div id="headerSearchWrapper" class="w-full md:w-72">
-        <div class="relative">
-          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input type="text" id="searchInput" placeholder="Buscar propuesta..." class="w-full pl-9 pr-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium focus:ring-2 focus:ring-slate-900 focus:bg-white outline-none transition-all">
+  <header class="bg-[#f1f3f5] border-b border-[#d1d5db] py-4 sm:py-5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
+      <!-- Izquierda: Logo + Título + Subtítulo institucional -->
+      <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+        <img src="logo.png" alt="ArgElecciones" class="h-12 sm:h-[52px] w-auto object-contain shrink-0">
+        <div class="min-w-0">
+          <h1 class="text-[19px] sm:text-[23px] font-extrabold text-[#111827] tracking-tight leading-tight">Comparador de programas electorales</h1>
+          <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#64748b] mt-0.5">@ARGELECCIONES TOOLBOX</p>
         </div>
+      </div>
+
+      <!-- Derecha: Botones institucionales (? Acerca de + ← Toolbox) -->
+      <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+        <button type="button" onclick="openAboutModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#111827] border border-[#d1d5db] hover:bg-slate-50 hover:border-slate-400 text-xs font-semibold transition-colors whitespace-nowrap">
+          <span class="font-bold text-[#64748b]">?</span>
+          <span>Acerca de</span>
+        </button>
+        <a href="https://argelecciones.github.io/argelecciones/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#111827] border border-[#d1d5db] hover:bg-slate-50 hover:border-slate-400 text-xs font-semibold transition-colors whitespace-nowrap">
+          <span>← Toolbox</span>
+        </a>
       </div>
     </div>
   </header>
@@ -75,6 +84,14 @@
     <div id="modeTopicsView" class="space-y-6">
       <!-- Panel de Filtros -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+        
+        <!-- BUSCADOR DE PROPUESTAS (POR TÓPICOS) -->
+        <div id="headerSearchWrapper">
+          <div class="relative">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="searchInput" placeholder="Buscar propuesta..." class="w-full pl-9 pr-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium focus:ring-2 focus:ring-slate-900 focus:bg-white outline-none transition-all">
+          </div>
+        </div>
         
         <!-- CANDIDATOS / FUERZAS POLÍTICAS -->
         <div>
@@ -229,16 +246,102 @@
     </div>
   </div>
 
-  <footer class="bg-slate-900 text-slate-400 py-6 px-4 mt-12 border-t border-slate-800 text-center text-xs">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
-      <p class="font-medium">
-        <span class="text-white font-bold">Toolbox</span> @ArgElecciones
-      </p>
-      <p class="text-slate-400">
-        Datos extractados de las plataformas presentadas ante la 
-        <a href="https://electoral.gob.ar/nuevo/index.php" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 underline font-medium transition-colors">
-          CNE <i class="fas fa-external-link-alt text-[10px] ml-0.5"></i>
+  <!-- Modal Institucional «Acerca de» -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div id="aboutModalDialog" class="bg-white rounded-2xl border border-[#d1d5db] shadow-xl w-full max-w-[600px] max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Cabecera del modal -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-[#f8fafc]">
+        <h2 id="aboutModalTitle" class="text-base font-extrabold text-[#111827] tracking-tight">Acerca de esta herramienta</h2>
+        <button type="button" onclick="closeAboutModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-[#111827] hover:bg-slate-200/70 transition-colors" aria-label="Cerrar ventana">
+          <i class="fas fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Cuerpo desplazable del modal -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+        <!-- Presentación -->
+        <div class="space-y-1.5">
+          <h3 class="text-sm font-bold text-[#111827]">Comparador de programas electorales</h3>
+          <p>
+            Herramienta desarrollada por @ArgElecciones para consultar y comparar las plataformas electorales presentadas ante la Cámara Nacional Electoral.
+          </p>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- ¿Cómo funciona? -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold text-[#111827]">¿Cómo funciona?</h3>
+          <div class="space-y-1">
+            <h4 class="font-semibold text-[#111827]">Por tópicos</h4>
+            <p>
+              Permite consultar y comparar propuestas organizadas por temas, facilitando la identificación de coincidencias y diferencias entre las fuerzas políticas.
+            </p>
+          </div>
+          <div class="space-y-1">
+            <h4 class="font-semibold text-[#111827]">Por palabras</h4>
+            <p>
+              Permite buscar términos y expresiones directamente en las transcripciones de los documentos originales, identificando las páginas en las que aparecen. Las coincidencias se presentan con su contexto documental y se puede consultar el texto completo de cada página.
+            </p>
+          </div>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Fuentes y transcripciones -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-[#111827]">Fuentes y transcripciones</h3>
+          <p>
+            Los documentos corresponden a plataformas electorales originales presentadas ante la autoridad electoral.
+          </p>
+          <p>
+            Las transcripciones procuran conservar el contenido y las particularidades de los documentos originales, incluyendo erratas, problemas de digitalización, fragmentos ilegibles y otras observaciones documentales.
+          </p>
+          <p>
+            Los textos pueden contener errores derivados del reconocimiento óptico de caracteres (OCR). Por eso, cuando sea necesario, se recomienda consultar el PDF original.
+          </p>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Alcance y uso -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-[#111827]">Alcance y uso</h3>
+          <p>
+            Esta herramienta tiene fines informativos, documentales y de consulta.
+          </p>
+          <p>
+            No realiza valoraciones sobre las propuestas, no establece preferencias entre fuerzas políticas y no constituye una recomendación electoral.
+          </p>
+          <p>
+            La organización y presentación de los resultados responden a criterios de búsqueda y clasificación documental, no a una evaluación del contenido político.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pie del modal -->
+      <div class="px-5 py-3 border-t border-slate-200 bg-[#f8fafc] flex items-center justify-between text-[11px] font-semibold text-[#64748b]">
+        <span>@ArgElecciones · Toolbox</span>
+        <button type="button" onclick="closeAboutModal()" class="px-3 py-1 rounded-md bg-white border border-[#d1d5db] text-[#111827] hover:bg-slate-100 transition-colors">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-[#f1f3f5] border-t border-[#d1d5db] py-6 px-4 mt-12">
+    <div class="max-w-7xl mx-auto space-y-1.5 text-left sm:text-center text-[#64748b]">
+      <p class="text-xs font-normal leading-relaxed">
+        @ArgElecciones <span class="mx-1.5 text-slate-400">|</span> Datos extractados de las plataformas presentadas ante la
+        <a href="https://electoral.gob.ar/nuevo/index.php" target="_blank" rel="noopener noreferrer" class="text-[#111827] hover:text-slate-700 underline transition-colors">
+          CNE
         </a>
+      </p>
+      <p class="text-[11px] sm:text-xs font-normal leading-relaxed">
+        Herramienta de consulta y comparación documental. No constituye una valoración ni una recomendación electoral.
+      </p>
+      <p class="text-[11px] sm:text-xs font-normal leading-relaxed">
+        Las transcripciones procuran conservar el contenido y las particularidades de los documentos originales. Pueden contener errores de reconocimiento de texto.
       </p>
     </div>
   </footer>
@@ -1097,10 +1200,43 @@ function renderComparison() {
       }
     }
 
-    // Cerrar modal con tecla Escape o haciendo clic en el fondo oscuro
+    // =========================================================================
+    // MODAL INSTITUCIONAL "ACERCA DE" (Aislado de los modales del comparador)
+    // =========================================================================
+
+    function openAboutModal() {
+      const aboutModal = document.getElementById('aboutModal');
+      if (!aboutModal) return;
+      aboutModal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeAboutModal() {
+      const aboutModal = document.getElementById('aboutModal');
+      if (!aboutModal) return;
+      aboutModal.classList.add('hidden');
+      if (!activeModalDocId) {
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    document.getElementById('aboutModal').addEventListener('click', (e) => {
+      if (e.target.id === 'aboutModal') {
+        closeAboutModal();
+      }
+    });
+
+    // Cerrar modales con tecla Escape o haciendo clic en el fondo oscuro
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeModalDocId) {
-        closePageViewer();
+      if (e.key === 'Escape') {
+        const aboutModal = document.getElementById('aboutModal');
+        if (aboutModal && !aboutModal.classList.contains('hidden')) {
+          closeAboutModal();
+          return;
+        }
+        if (activeModalDocId) {
+          closePageViewer();
+        }
       }
     });
 
