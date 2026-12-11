@@ -30,7 +30,7 @@
         <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Comparador de Programas Electorales</h1>
         <p class="text-sm font-medium text-slate-500 mt-1">ArgElecciones ToolBox — Presidenciales Argentina</p>
       </div>
-      <div class="w-full md:w-72">
+      <div id="headerSearchWrapper" class="w-full md:w-72">
         <div class="relative">
           <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input type="text" id="searchInput" placeholder="Buscar propuesta..." class="w-full pl-9 pr-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium focus:ring-2 focus:ring-slate-900 focus:bg-white outline-none transition-all">
@@ -50,40 +50,122 @@
   </button>
 </div>
 
-<!-- Vista 2023 (Contenido Actual) -->
+<!-- Vista 2023 (Contenido Actual + Búsqueda por Palabras) -->
 <div id="view2023" class="space-y-6">
 
-    <!-- Panel de Filtros -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
-      
-      <!-- CANDIDATOS / FUERZAS POLÍTICAS -->
-      <div>
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3"> Seleccioná a los candidatos / fuerzas políticas y/o comparalos</h2>
-        <div class="flex flex-wrap gap-2.5" id="candidateFilters">
-          <!-- Chips de candidatos generados dinámicamente -->
+    <!-- Sub-selector de Modalidad en 2023 -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div class="flex items-center gap-2 text-xs text-slate-500 font-medium px-1">
+        <i class="fas fa-sliders text-slate-400"></i>
+        <span>Modalidad de consulta:</span>
+      </div>
+      <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start sm:self-auto">
+        <button id="modeBtnTopics" onclick="switchSearchMode('topics')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition-all">
+          <i class="fas fa-layer-group text-[11px]"></i>
+          <span>Por tópicos</span>
+        </button>
+        <button id="modeBtnWords" onclick="switchSearchMode('words')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <i class="fas fa-magnifying-glass text-[11px]"></i>
+          <span>Por palabras</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODALIDAD 1: POR TÓPICOS (Intacta respecto al original) -->
+    <div id="modeTopicsView" class="space-y-6">
+      <!-- Panel de Filtros -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+        
+        <!-- CANDIDATOS / FUERZAS POLÍTICAS -->
+        <div>
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3"> Seleccioná a los candidatos / fuerzas políticas y/o comparalos</h2>
+          <div class="flex flex-wrap gap-2.5" id="candidateFilters">
+            <!-- Chips de candidatos generados dinámicamente -->
+          </div>
+        </div>
+
+        <!-- EJES TEMÁTICOS -->
+        <div>
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Seleccioná los ejes temáticos que te interesan</h2>
+          <div class="flex flex-wrap gap-2.5" id="topicButtons">
+            <!-- Botones de ejes temáticos dinámicos -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Estado de carga -->
+      <div id="loading" class="text-center py-12">
+        <i class="fas fa-circle-notch fa-spin text-3xl text-slate-800"></i>
+        <p class="mt-3 text-sm font-medium text-slate-500">Cargando datos desde Google Sheets...</p>
+      </div>
+
+      <!-- Cuadrícula de Comparación -->
+      <div id="comparisonGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Tarjetas por candidato -->
+      </div>
+    </div> <!-- Cierre de modeTopicsView -->
+
+    <!-- MODALIDAD 2: POR PALABRAS (Sobre corpus JSON de plataformas originales 2023) -->
+    <div id="modeWordsView" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Buscá términos o expresiones en el texto completo de las plataformas 2023</h2>
+            <span class="text-[11px] text-slate-400">Transcripción literal de documentos originales</span>
+          </div>
+          <div class="relative">
+            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="wordSearchInput" placeholder="Escribí una palabra o expresión (ej. inflación, Banco Central, educación, no, sin, Vaca Muerta)..." class="w-full pl-10 pr-20 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:ring-2 focus:ring-slate-900 focus:bg-white outline-none transition-all">
+            <button id="clearWordSearchBtn" onclick="clearWordSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-700 text-[11px] font-semibold transition-colors">
+              Limpiar
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro por partido/alianza dentro del corpus JSON -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Filtrar por partido o alianza política</h3>
+          <div class="flex flex-wrap gap-2.5" id="wordPartyFilters">
+            <!-- Chips generados desde programas_electorales_2023_completo.json -->
+          </div>
         </div>
       </div>
 
-      <!-- EJES TEMÁTICOS -->
-      <div>
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Seleccioná los ejes temáticos que te interesan</h2>
-        <div class="flex flex-wrap gap-2.5" id="topicButtons">
-          <!-- Botones de ejes temáticos dinámicos -->
+      <!-- Estado de carga del JSON -->
+      <div id="wordCorpusLoading" class="hidden text-center py-12">
+        <i class="fas fa-circle-notch fa-spin text-3xl text-slate-800"></i>
+        <p class="mt-3 text-sm font-medium text-slate-500">Cargando plataformas electorales completas...</p>
+      </div>
+
+      <!-- Barra de resumen y advertencia de búsqueda amplia -->
+      <div id="wordSearchStatusBar" class="hidden space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+          <p id="wordSearchSummary" class="text-xs font-semibold text-slate-600"></p>
+          <p class="text-[11px] text-slate-400">Una tarjeta por documento y página con coincidencias</p>
+        </div>
+
+        <div id="broadSearchWarning" class="hidden bg-amber-50 border border-amber-200/90 text-amber-900 px-4 py-3 rounded-xl flex items-start gap-3 text-xs">
+          <i class="fas fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+          <div>
+            <p class="font-bold">Búsqueda amplia con gran cantidad de coincidencias</p>
+            <p id="broadSearchWarningText" class="text-amber-800 mt-0.5 leading-relaxed"></p>
+          </div>
         </div>
       </div>
 
-    </div>
+      <!-- Contenedor de resultados por documento y página -->
+      <div id="wordSearchResults" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-10 text-center">
+          <i class="fas fa-file-lines text-3xl text-slate-300 mb-3"></i>
+          <h3 class="text-sm font-bold text-slate-800">Explorá el texto íntegro de las 5 plataformas</h3>
+          <p class="text-xs text-slate-500 max-w-lg mx-auto mt-1.5 leading-relaxed">
+            Ingresá cualquier palabra, expresión o monosílabo en el buscador superior para localizar en qué fuerza política y página exacta del documento original aparece.
+          </p>
+        </div>
+      </div>
+    </div> <!-- Cierre de modeWordsView -->
 
-    <!-- Estado de carga -->
-    <div id="loading" class="text-center py-12">
-      <i class="fas fa-circle-notch fa-spin text-3xl text-slate-800"></i>
-      <p class="mt-3 text-sm font-medium text-slate-500">Cargando datos desde Google Sheets...</p>
-    </div>
-
-    <!-- Cuadrícula de Comparación -->
-    <div id="comparisonGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Tarjetas por candidato -->
-    </div>
   </div> <!-- Cierre de view2023 -->
 
 <!-- Vista 2027 (Vacía / Próximamente) -->
@@ -96,6 +178,56 @@
 </div>
 
   </main>
+
+  <!-- Modal Visor de Página Completa -->
+  <div id="pageViewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalDocTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Cabecera Modal -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-4" id="modalHeaderBar" style="border-top: 4px solid #0f172a;">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalPartyBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800"></span>
+            <span id="modalElectionMeta" class="text-[11px] font-medium text-slate-500"></span>
+          </div>
+          <h3 id="modalDocTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug"></h3>
+          <p id="modalPageIndicator" class="text-xs font-semibold text-slate-600"></p>
+        </div>
+        <button onclick="closePageViewer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Cerrar visor">
+          <i class="fas fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Aviso de notas de extracción del documento (si existen) -->
+      <div id="modalExtractionNote" class="hidden bg-slate-50 border-b border-slate-200/80 px-4 sm:px-5 py-2.5 text-[11px] text-slate-600 flex items-start gap-2">
+        <i class="fas fa-circle-info text-slate-400 mt-0.5"></i>
+        <p id="modalExtractionNoteText"></p>
+      </div>
+
+      <!-- Cuerpo de transcripción íntegra -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-white">
+        <div id="modalPageContent" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line font-normal bg-slate-50/70 p-4 sm:p-5 rounded-xl border border-slate-200/70"></div>
+      </div>
+
+      <!-- Pie Modal: Navegación de páginas y enlace a PDF original -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+          <button id="modalPrevPageBtn" onclick="navigateModalPage(-1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors">
+            <i class="fas fa-chevron-left text-[10px]"></i>
+            <span>Página anterior</span>
+          </button>
+          <span id="modalFooterPageCounter" class="text-xs font-bold text-slate-600 px-2"></span>
+          <button id="modalNextPageBtn" onclick="navigateModalPage(1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors">
+            <span>Página siguiente</span>
+            <i class="fas fa-chevron-right text-[10px]"></i>
+          </button>
+        </div>
+
+        <div id="modalPdfLinkContainer" class="w-full sm:w-auto flex justify-end">
+          <!-- Enlace al PDF original inyectado solo si existe ruta comprobada -->
+        </div>
+      </div>
+    </div>
+  </div>
 
   <footer class="bg-slate-900 text-slate-400 py-6 px-4 mt-12 border-t border-slate-800 text-center text-xs">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
@@ -120,6 +252,7 @@
   const tab2027 = document.getElementById('tab2027');
   const view2023 = document.getElementById('view2023');
   const view2027 = document.getElementById('view2027');
+  const headerSearchWrapper = document.getElementById('headerSearchWrapper');
 
   if (year === '2023') {
     // Activar pestaña 2023
@@ -128,6 +261,9 @@
     
     view2023.classList.remove('hidden');
     view2027.classList.add('hidden');
+    if (headerSearchWrapper) {
+      headerSearchWrapper.classList.toggle('hidden', currentSearchMode === 'words');
+    }
   } else {
     // Activar pestaña 2027
     tab2027.className = "py-2 px-4 font-bold text-sm border-b-2 border-slate-900 text-slate-900 focus:outline-none transition-all";
@@ -135,6 +271,9 @@
     
     view2027.classList.remove('hidden');
     view2023.classList.add('hidden');
+    if (headerSearchWrapper) {
+      headerSearchWrapper.classList.add('hidden');
+    }
   }
 }
 
@@ -364,6 +503,612 @@ function renderComparison() {
         container.appendChild(card);
       });
     }
+
+    // =========================================================================
+    // MODALIDAD "POR PALABRAS" (Búsqueda textual en plataformas originales 2023)
+    // =========================================================================
+
+    const CORPUS_2023_URL = 'programas_electorales_2023_completo.json';
+
+    // Rutas comprobadas de los 5 PDF originales dentro de documentos-originales/
+    // Se mantienen aisladas en el HTML sin alterar programas_electorales_2023_completo.json
+    const ORIGINAL_PDF_FILES = {
+      'ar-2023-hacemos-por-nuestro-pais-plataforma-nacional': 'documentos-originales/ON 133 HACEMOS POR NUESTRO PAIS PLATAFORMA.pdf',
+      'ar-2023-union-por-la-patria-plataforma-nacional': 'documentos-originales/ON 134 UNION POR LA PATRIA PLATAFORMA.pdf',
+      'ar-2023-la-libertad-avanza-plataforma-nacional': 'documentos-originales/ON 135 LA LIBERTAD AVANZA PLATAFORMA.pdf',
+      'ar-2023-fit-u-plataforma-nacional': 'documentos-originales/ON 136 FRENTE DE IZQUIERDA Y DE TRABAJADORES - UNIDAD PLATAFORMA.pdf',
+      'ar-2023-juntos-por-el-cambio-plataforma-nacional': 'documentos-originales/Plataforma Electoral Juntos por el Cambio Orden Nacional.pdf'
+    };
+
+    // Colores institucionales por documento (fallback si no coinciden con Google Sheets)
+    const DOC_PARTY_COLORS = {
+      'ar-2023-fit-u-plataforma-nacional': '#EF4444',
+      'ar-2023-hacemos-por-nuestro-pais-plataforma-nacional': '#2563EB',
+      'ar-2023-juntos-por-el-cambio-plataforma-nacional': '#EAB308',
+      'ar-2023-la-libertad-avanza-plataforma-nacional': '#7C3AED',
+      'ar-2023-union-por-la-patria-plataforma-nacional': '#0284C7'
+    };
+
+    // Umbral de coincidencia amplia basado en cantidad de resultados (no bloquea monosílabos)
+    const BROAD_SEARCH_PAGE_THRESHOLD = 35;
+    const BROAD_SEARCH_OCCURRENCE_THRESHOLD = 90;
+
+    let currentSearchMode = 'topics';
+    let wordCorpusLoaded = false;
+    let wordCorpusLoadingPromise = null;
+    let wordCorpusData = null;
+    let selectedWordDocs = new Set();
+    let wordSearchQuery = '';
+    let activeModalDocId = null;
+    let activeModalPageNum = null;
+
+    function escapeHtml(unsafeStr) {
+      if (unsafeStr === null || unsafeStr === undefined) return '';
+      return String(unsafeStr)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getResolvedPdfHref(doc) {
+      if (doc && doc.source && doc.source.pdf_url) {
+        return doc.source.pdf_url;
+      }
+      const relativePath = ORIGINAL_PDF_FILES[doc.document_id];
+      if (!relativePath) return null;
+      return encodeURI(relativePath);
+    }
+
+    function getResolvedPdfFilename(doc) {
+      if (doc && doc.source && doc.source.pdf_filename) {
+        return doc.source.pdf_filename;
+      }
+      const relativePath = ORIGINAL_PDF_FILES[doc.document_id];
+      if (!relativePath) return null;
+      return relativePath.split('/').pop();
+    }
+
+    function getDocColor(docId) {
+      return DOC_PARTY_COLORS[docId] || '#334155';
+    }
+
+    function switchSearchMode(mode) {
+      currentSearchMode = mode;
+      const modeBtnTopics = document.getElementById('modeBtnTopics');
+      const modeBtnWords = document.getElementById('modeBtnWords');
+      const modeTopicsView = document.getElementById('modeTopicsView');
+      const modeWordsView = document.getElementById('modeWordsView');
+      const headerSearchWrapper = document.getElementById('headerSearchWrapper');
+
+      if (mode === 'topics') {
+        modeBtnTopics.className = "flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition-all";
+        modeBtnWords.className = "flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        modeTopicsView.classList.remove('hidden');
+        modeWordsView.classList.add('hidden');
+        if (headerSearchWrapper) headerSearchWrapper.classList.remove('hidden');
+      } else {
+        modeBtnWords.className = "flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition-all";
+        modeBtnTopics.className = "flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        modeTopicsView.classList.add('hidden');
+        modeWordsView.classList.remove('hidden');
+        if (headerSearchWrapper) headerSearchWrapper.classList.add('hidden');
+
+        ensureWordCorpusLoaded().then(() => {
+          const input = document.getElementById('wordSearchInput');
+          if (input) input.focus();
+        });
+      }
+    }
+
+    async function ensureWordCorpusLoaded() {
+      if (wordCorpusLoaded) return wordCorpusData;
+      if (wordCorpusLoadingPromise) return wordCorpusLoadingPromise;
+
+      const loadingEl = document.getElementById('wordCorpusLoading');
+      if (loadingEl) loadingEl.classList.remove('hidden');
+
+      wordCorpusLoadingPromise = fetch(CORPUS_2023_URL)
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(data => {
+          wordCorpusData = data;
+          wordCorpusLoaded = true;
+          if (Array.isArray(data.documents)) {
+            data.documents.forEach(doc => {
+              if (doc.document_id) selectedWordDocs.add(doc.document_id);
+            });
+          }
+          if (loadingEl) loadingEl.classList.add('hidden');
+          renderWordPartyFilters();
+          if (wordSearchQuery.trim().length > 0) {
+            performWordSearch();
+          }
+          return data;
+        })
+        .catch(err => {
+          console.error('Error al cargar programas_electorales_2023_completo.json:', err);
+          if (loadingEl) {
+            loadingEl.innerHTML = `
+              <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl max-w-xl mx-auto text-left text-xs font-medium">
+                <p class="font-bold text-sm mb-1">No se pudo cargar el corpus de plataformas</p>
+                <p>Verificá que el archivo <code>programas_electorales_2023_completo.json</code> esté disponible en la misma carpeta que este HTML.</p>
+              </div>
+            `;
+          }
+          wordCorpusLoadingPromise = null;
+        });
+
+      return wordCorpusLoadingPromise;
+    }
+
+    function renderWordPartyFilters() {
+      const container = document.getElementById('wordPartyFilters');
+      if (!container || !wordCorpusData || !Array.isArray(wordCorpusData.documents)) return;
+
+      container.innerHTML = '';
+      wordCorpusData.documents.forEach(doc => {
+        const isSelected = selectedWordDocs.has(doc.document_id);
+        const color = getDocColor(doc.document_id);
+        const partyName = doc.party && doc.party.name ? doc.party.name : doc.document_id;
+        const partyAcronym = doc.party && doc.party.acronym ? doc.party.acronym : '';
+        const label = partyAcronym && partyAcronym !== partyName
+          ? `${partyName} (${partyAcronym})`
+          : partyName;
+
+        const btn = document.createElement('button');
+        btn.onclick = () => toggleWordParty(doc.document_id);
+        btn.className = `flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all ${
+          isSelected
+            ? 'bg-white text-slate-800 shadow-sm border-slate-200 hover:bg-slate-50'
+            : 'bg-slate-100 text-slate-400 border-transparent hover:bg-slate-200'
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${isSelected ? escapeHtml(color) : '#94A3B8'}"></span>
+          <span>${escapeHtml(label)}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function toggleWordParty(docId) {
+      if (selectedWordDocs.has(docId)) {
+        if (selectedWordDocs.size > 1) {
+          selectedWordDocs.delete(docId);
+        }
+      } else {
+        selectedWordDocs.add(docId);
+      }
+      renderWordPartyFilters();
+      performWordSearch();
+    }
+
+    function clearWordSearch() {
+      const input = document.getElementById('wordSearchInput');
+      if (input) input.value = '';
+      wordSearchQuery = '';
+      document.getElementById('clearWordSearchBtn').classList.add('hidden');
+      performWordSearch();
+    }
+
+    /**
+     * Construye un índice carácter por carácter que mapea cada posición del texto
+     * normalizado (minúsculas + sin diacríticos) al índice exacto [origStart, origEnd]
+     * dentro del texto original sin alterar el documento.
+     */
+    function buildNormalizedIndexMap(originalText) {
+      const normChars = [];
+      const origStarts = [];
+      const origEnds = [];
+
+      let codeUnitIdx = 0;
+      for (const cp of originalText) {
+        const cpLen = cp.length;
+        const decomposed = cp.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        for (let i = 0; i < decomposed.length; i++) {
+          normChars.push(decomposed[i]);
+          origStarts.push(codeUnitIdx);
+          origEnds.push(codeUnitIdx + cpLen);
+        }
+        codeUnitIdx += cpLen;
+      }
+
+      return {
+        normText: normChars.join(''),
+        origStarts,
+        origEnds
+      };
+    }
+
+    function normalizeQueryString(rawQuery) {
+      return rawQuery.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    }
+
+    /**
+     * Encuentra todas las apariciones de `rawQuery` en `originalText`, devolviendo
+     * rangos exactos [start, end] sobre `originalText` sin modificar el texto.
+     * No excluye monosílabos ni aplica listas de stopwords.
+     */
+    function findExactOriginalRanges(originalText, rawQuery) {
+      const trimmedQuery = rawQuery.trim();
+      if (!trimmedQuery || !originalText) return [];
+
+      const normQuery = normalizeQueryString(trimmedQuery);
+      if (!normQuery) return [];
+
+      const { normText, origStarts, origEnds } = buildNormalizedIndexMap(originalText);
+      const ranges = [];
+      let searchFrom = 0;
+
+      while (searchFrom <= normText.length - normQuery.length) {
+        const foundIdx = normText.indexOf(normQuery, searchFrom);
+        if (foundIdx === -1) break;
+
+        const matchStart = origStarts[foundIdx];
+        const matchEnd = origEnds[foundIdx + normQuery.length - 1];
+        ranges.push({ start: matchStart, end: matchEnd });
+
+        searchFrom = foundIdx + Math.max(1, normQuery.length);
+      }
+
+      return ranges;
+    }
+
+    /**
+     * Renderiza un segmento [sliceStart, sliceEnd] del texto original escapando
+     * todo el HTML y resaltando únicamente los rangos coincidentes contenidos en él.
+     */
+    function renderHighlightedSlice(originalText, sliceStart, sliceEnd, matchRanges) {
+      const relevant = matchRanges.filter(r => r.end > sliceStart && r.start < sliceEnd);
+      let cursor = sliceStart;
+      let html = '';
+
+      relevant.forEach(r => {
+        const hlStart = Math.max(sliceStart, r.start);
+        const hlEnd = Math.min(sliceEnd, r.end);
+        if (hlStart > cursor) {
+          html += escapeHtml(originalText.slice(cursor, hlStart));
+        }
+        html += `<mark class="bg-amber-200/90 text-slate-900 font-semibold px-0.5 rounded">${escapeHtml(originalText.slice(hlStart, hlEnd))}</mark>`;
+        cursor = hlEnd;
+      });
+
+      if (cursor < sliceEnd) {
+        html += escapeHtml(originalText.slice(cursor, sliceEnd));
+      }
+
+      return html;
+    }
+
+    /**
+     * Genera hasta 3 fragmentos contextuales fusionando ventanas cercanas para evitar
+     * duplicaciones dentro de la misma página.
+     */
+    function buildPageSnippets(originalText, matchRanges, contextChars = 135, maxSnippets = 3) {
+      if (!matchRanges || matchRanges.length === 0) return [];
+
+      const windows = [];
+      matchRanges.forEach(r => {
+        const winStart = Math.max(0, r.start - contextChars);
+        const winEnd = Math.min(originalText.length, r.end + contextChars);
+
+        if (windows.length > 0 && winStart <= windows[windows.length - 1].end) {
+          windows[windows.length - 1].end = Math.max(windows[windows.length - 1].end, winEnd);
+        } else {
+          windows.push({ start: winStart, end: winEnd });
+        }
+      });
+
+      return windows.slice(0, maxSnippets).map(win => {
+        let s = win.start;
+        let e = win.end;
+
+        if (s > 0) {
+          const nextSpace = originalText.indexOf(' ', s);
+          if (nextSpace !== -1 && nextSpace - s < 20) s = nextSpace + 1;
+        }
+        if (e < originalText.length) {
+          const prevSpace = originalText.lastIndexOf(' ', e);
+          if (prevSpace !== -1 && e - prevSpace < 20) e = prevSpace;
+        }
+
+        const prefix = s > 0 ? '…' : '';
+        const suffix = e < originalText.length ? '…' : '';
+        const highlighted = renderHighlightedSlice(originalText, s, e, matchRanges);
+
+        return `${prefix}${highlighted}${suffix}`;
+      });
+    }
+
+    function formatElectionMetadata(doc) {
+      const parts = [];
+      if (doc.election && doc.election.country) parts.push(doc.election.country);
+      if (doc.election && doc.election.year) parts.push(String(doc.election.year));
+      if (doc.election && doc.election.level) parts.push(`Nivel ${doc.election.level}`);
+      if (doc.document && doc.document.jurisdiction) parts.push(doc.document.jurisdiction);
+      return parts.join(' · ');
+    }
+
+    function performWordSearch() {
+      const resultsContainer = document.getElementById('wordSearchResults');
+      const statusBar = document.getElementById('wordSearchStatusBar');
+      const summaryEl = document.getElementById('wordSearchSummary');
+      const warningEl = document.getElementById('broadSearchWarning');
+      const warningTextEl = document.getElementById('broadSearchWarningText');
+
+      const rawQuery = wordSearchQuery;
+      const trimmedQuery = rawQuery.trim();
+
+      if (!trimmedQuery) {
+        statusBar.classList.add('hidden');
+        warningEl.classList.add('hidden');
+        resultsContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-10 text-center">
+            <i class="fas fa-file-lines text-3xl text-slate-300 mb-3"></i>
+            <h3 class="text-sm font-bold text-slate-800">Explorá el texto íntegro de las 5 plataformas</h3>
+            <p class="text-xs text-slate-500 max-w-lg mx-auto mt-1.5 leading-relaxed">
+              Ingresá cualquier palabra, expresión o monosílabo en el buscador superior para localizar en qué fuerza política y página exacta del documento original aparece.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!wordCorpusLoaded || !wordCorpusData || !Array.isArray(wordCorpusData.documents)) {
+        return;
+      }
+
+      const pageMatches = [];
+      let totalOccurrences = 0;
+
+      wordCorpusData.documents.forEach(doc => {
+        if (!selectedWordDocs.has(doc.document_id)) return;
+        if (!Array.isArray(doc.pages)) return;
+
+        doc.pages.forEach(pageObj => {
+          const text = pageObj.text || '';
+          const ranges = findExactOriginalRanges(text, trimmedQuery);
+          if (ranges.length > 0) {
+            totalOccurrences += ranges.length;
+            pageMatches.push({
+              doc,
+              pageObj,
+              ranges,
+              snippets: buildPageSnippets(text, ranges)
+            });
+          }
+        });
+      });
+
+      statusBar.classList.remove('hidden');
+
+      if (pageMatches.length === 0) {
+        warningEl.classList.add('hidden');
+        summaryEl.textContent = `0 coincidencias para "${trimmedQuery}"`;
+        resultsContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-10 text-center">
+            <i class="fas fa-magnifying-glass text-3xl text-slate-300 mb-3"></i>
+            <h3 class="text-sm font-bold text-slate-800">No se encontraron coincidencias exactas</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+              El término «${escapeHtml(trimmedQuery)}» no aparece en las plataformas seleccionadas. Probá con otra palabra o activá más fuerzas políticas en el filtro.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      summaryEl.textContent = `${totalOccurrences} ${totalOccurrences === 1 ? 'mención' : 'menciones'} en ${pageMatches.length} ${pageMatches.length === 1 ? 'página' : 'páginas'} para «${trimmedQuery}»`;
+
+      if (pageMatches.length >= BROAD_SEARCH_PAGE_THRESHOLD || totalOccurrences >= BROAD_SEARCH_OCCURRENCE_THRESHOLD) {
+        warningEl.classList.remove('hidden');
+        warningTextEl.textContent = `La búsqueda «${trimmedQuery}» arrojó ${totalOccurrences} menciones distribuidas en ${pageMatches.length} páginas. Se muestran todas las coincidencias sin aplicar filtros ni excluir palabras; podés acotar por partido o usar una expresión más específica si lo deseás.`;
+      } else {
+        warningEl.classList.add('hidden');
+      }
+
+      resultsContainer.innerHTML = pageMatches.map(item => {
+        const { doc, pageObj, ranges, snippets } = item;
+        const color = getDocColor(doc.document_id);
+        const partyName = doc.party && doc.party.name ? doc.party.name : doc.document_id;
+        const partyAcronym = doc.party && doc.party.acronym ? doc.party.acronym : '';
+        const partyDisplay = partyAcronym && partyAcronym !== partyName
+          ? `${partyName} (${partyAcronym})`
+          : partyName;
+        const electionMeta = formatElectionMetadata(doc);
+        const totalPages = doc.source && doc.source.page_count ? doc.source.page_count : doc.pages.length;
+        const pdfHref = getResolvedPdfHref(doc);
+        const safeDocIdAttr = escapeHtml(doc.document_id);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden" style="border-left: 4px solid ${escapeHtml(color)}">
+            <div class="p-4 sm:p-5 space-y-3.5">
+              <!-- Encabezado de tarjeta: Partido, Elección/Año y Página -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: ${escapeHtml(color)}"></span>
+                    <h3 class="text-sm font-bold text-slate-900">${escapeHtml(partyDisplay)}</h3>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                      ${ranges.length} ${ranges.length === 1 ? 'mención' : 'menciones'}
+                    </span>
+                  </div>
+                  <p class="text-[11px] font-medium text-slate-500">
+                    ${escapeHtml(electionMeta)}${doc.document && doc.document.title ? ` — ${escapeHtml(doc.document.title)}` : ''}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                    <i class="fas fa-file-alt text-[10px] text-slate-300"></i>
+                    <span>Página ${escapeHtml(pageObj.page)} de ${escapeHtml(totalPages)}</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Fragmentos del texto original donde aparece el término -->
+              <div class="space-y-2.5">
+                ${snippets.map(snippetHtml => `
+                  <blockquote class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line">
+                    ${snippetHtml}
+                  </blockquote>
+                `).join('')}
+              </div>
+
+              <!-- Acciones: Ver página completa y Consultar documento original -->
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="openPageViewer('${safeDocIdAttr}', ${Number(pageObj.page)})" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors">
+                  <i class="fas fa-expand text-[11px]"></i>
+                  <span>Ver página completa</span>
+                </button>
+
+                ${pdfHref ? `
+                  <a href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-900 underline transition-colors">
+                    <i class="fas fa-file-pdf text-red-600"></i>
+                    <span>Consultar documento original (PDF)</span>
+                    <i class="fas fa-external-link-alt text-[10px]"></i>
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('wordSearchInput').addEventListener('input', (e) => {
+      wordSearchQuery = e.target.value;
+      const clearBtn = document.getElementById('clearWordSearchBtn');
+      if (wordSearchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      performWordSearch();
+    });
+
+    // =========================================================================
+    // VISOR MODAL DE PÁGINA COMPLETA (Con navegación anterior / siguiente)
+    // =========================================================================
+
+    function openPageViewer(docId, pageNum) {
+      if (!wordCorpusData || !Array.isArray(wordCorpusData.documents)) return;
+      const doc = wordCorpusData.documents.find(d => d.document_id === docId);
+      if (!doc || !Array.isArray(doc.pages)) return;
+
+      activeModalDocId = docId;
+      activeModalPageNum = Number(pageNum);
+      renderPageViewerModal();
+
+      const modal = document.getElementById('pageViewerModal');
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closePageViewer() {
+      const modal = document.getElementById('pageViewerModal');
+      modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      activeModalDocId = null;
+      activeModalPageNum = null;
+    }
+
+    function navigateModalPage(delta) {
+      if (!activeModalDocId || !wordCorpusData) return;
+      const doc = wordCorpusData.documents.find(d => d.document_id === activeModalDocId);
+      if (!doc || !Array.isArray(doc.pages)) return;
+
+      const currentIndex = doc.pages.findIndex(p => Number(p.page) === Number(activeModalPageNum));
+      if (currentIndex === -1) return;
+
+      const nextIndex = currentIndex + delta;
+      if (nextIndex >= 0 && nextIndex < doc.pages.length) {
+        activeModalPageNum = Number(doc.pages[nextIndex].page);
+        renderPageViewerModal();
+      }
+    }
+
+    function renderPageViewerModal() {
+      const doc = wordCorpusData.documents.find(d => d.document_id === activeModalDocId);
+      if (!doc) return;
+
+      const pageIndex = doc.pages.findIndex(p => Number(p.page) === Number(activeModalPageNum));
+      const pageObj = pageIndex !== -1 ? doc.pages[pageIndex] : doc.pages[0];
+      if (!pageObj) return;
+
+      const color = getDocColor(doc.document_id);
+      const partyName = doc.party && doc.party.name ? doc.party.name : doc.document_id;
+      const partyAcronym = doc.party && doc.party.acronym ? doc.party.acronym : '';
+      const partyDisplay = partyAcronym && partyAcronym !== partyName
+        ? `${partyName} (${partyAcronym})`
+        : partyName;
+      const totalPages = doc.source && doc.source.page_count ? doc.source.page_count : doc.pages.length;
+
+      document.getElementById('modalHeaderBar').style.borderTopColor = color;
+      document.getElementById('modalPartyBadge').textContent = partyDisplay;
+      document.getElementById('modalElectionMeta').textContent = formatElectionMetadata(doc);
+      document.getElementById('modalDocTitle').textContent = doc.document && doc.document.title ? doc.document.title : '';
+      document.getElementById('modalPageIndicator').textContent = `Página ${pageObj.page} de ${totalPages}`;
+      document.getElementById('modalFooterPageCounter').textContent = `Pág. ${pageObj.page} / ${totalPages}`;
+
+      // Mostrar notas de extracción si existen en el JSON (ej. página duplicada física o fragmentos ilegibles)
+      const noteBox = document.getElementById('modalExtractionNote');
+      const noteText = document.getElementById('modalExtractionNoteText');
+      if (doc.extraction && Array.isArray(doc.extraction.notes) && doc.extraction.notes.length > 0) {
+        noteBox.classList.remove('hidden');
+        noteText.textContent = doc.extraction.notes.join(' ');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      // Renderizar texto completo de la página respetando fidelidad documental y resaltando coincidencias
+      const rawText = pageObj.text || '';
+      const trimmedQuery = wordSearchQuery.trim();
+      const contentEl = document.getElementById('modalPageContent');
+
+      if (trimmedQuery) {
+        const ranges = findExactOriginalRanges(rawText, trimmedQuery);
+        contentEl.innerHTML = renderHighlightedSlice(rawText, 0, rawText.length, ranges);
+      } else {
+        contentEl.textContent = rawText;
+      }
+
+      // Botones anterior / siguiente
+      document.getElementById('modalPrevPageBtn').disabled = pageIndex <= 0;
+      document.getElementById('modalNextPageBtn').disabled = pageIndex >= doc.pages.length - 1;
+
+      // Enlace al PDF original si está disponible
+      const pdfContainer = document.getElementById('modalPdfLinkContainer');
+      const pdfHref = getResolvedPdfHref(doc);
+      const pdfFilename = getResolvedPdfFilename(doc);
+      if (pdfHref) {
+        pdfContainer.innerHTML = `
+          <a href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(pdfFilename || '')}" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+            <i class="fas fa-file-pdf text-red-400"></i>
+            <span>Abrir PDF original</span>
+            <i class="fas fa-external-link-alt text-[10px] text-slate-300"></i>
+          </a>
+        `;
+      } else {
+        pdfContainer.innerHTML = '';
+      }
+    }
+
+    // Cerrar modal con tecla Escape o haciendo clic en el fondo oscuro
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeModalDocId) {
+        closePageViewer();
+      }
+    });
+
+    document.getElementById('pageViewerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'pageViewerModal') {
+        closePageViewer();
+      }
+    });
 
     // Cargar datos
     loadData();
