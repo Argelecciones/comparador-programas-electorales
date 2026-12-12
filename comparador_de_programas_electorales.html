@@ -126,8 +126,18 @@
         <p class="mt-3 text-sm font-medium text-slate-500">Cargando datos desde Google Sheets...</p>
       </div>
 
-      <!-- Cuadrícula de Comparación -->
-      <div id="comparisonGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- ENCABEZADO DE RESULTADOS -->
+<div id="comparisonHeader" class="hidden mt-7 mb-4 pt-5 border-t border-slate-200">
+  <h2 class="text-sm font-bold text-slate-800">
+    Comparación de propuestas
+  </h2>
+  <p class="text-xs text-slate-400 mt-1">
+    Explorá las propuestas de cada fuerza política según los ejes seleccionados.
+  </p>
+</div>
+
+<!-- Cuadrícula de Comparación -->
+<div id="comparisonGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Tarjetas por candidato -->
       </div>
     </div> <!-- Cierre de modeTopicsView -->
@@ -573,19 +583,25 @@ if (topicCount) {
     });
 
 function renderComparison() {
-  const container = document.getElementById('comparisonGrid');
-  container.innerHTML = '';
+const container = document.getElementById('comparisonGrid');
+const header = document.getElementById('comparisonHeader');
+
+container.innerHTML = '';
+
+if (header) {
+  header.classList.toggle('hidden', selectedCandidates.size === 0);
+}
 
   const visibleCandidates = candidates.filter(c => selectedCandidates.has(c.id));
   const count = visibleCandidates.length;
 
   // Ajustar las columnas según la cantidad de candidatos seleccionados
   if (count === 1) {
-    container.className = "hidden grid grid-cols-1 gap-6 max-w-2xl mx-auto";
+    container.className = "grid grid-cols-1 gap-6 max-w-2xl mx-auto";
   } else if (count === 2) {
-    container.className = "hidden grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto";
+    container.className = "grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto";
   } else {
-    container.className = "hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full";
+    container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full";
   }
 
   // Si hay al menos un candidato visible, quitamos la clase 'hidden'
