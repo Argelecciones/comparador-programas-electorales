@@ -637,13 +637,13 @@ if (header) {
               : candidateProposals.map(p => {
                   const iconClass = getTopicIcon(p.topicId, p.topicName);
                   return `
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100/80 space-y-2">
-                      <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                        <i class="fas ${iconClass} text-slate-400 text-[10px]"></i>
-                        <span>${p.topicName || p.topicId}</span>
-                      </div>
-                      <p class="text-xs text-slate-700 leading-relaxed font-normal">${p.text}</p>
-                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+  <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 pb-2 border-b border-slate-100">
+    <i class="fas ${iconClass} text-slate-400 text-[10px]"></i>
+    <span>${p.topicName || p.topicId}</span>
+  </div>
+  <p class="text-xs text-slate-700 leading-relaxed font-normal">${p.text}</p>
+</div>
                   `;
                 }).join('')
             }
