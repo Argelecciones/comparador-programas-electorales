@@ -631,18 +631,18 @@ if (header) {
               <p class="text-xs font-medium text-slate-500 mt-1">${cand.party}</p>
             </div>
           </div>
-          <div class="p-4 space-y-3.5">
+          <div class="p-4 space-y-5">
             ${candidateProposals.length === 0 
 ? '<p class="text-xs text-slate-400 italic py-4 text-center">Sin propuestas registradas en esta plataforma para este eje.</p>'
               : candidateProposals.map(p => {
                   const iconClass = getTopicIcon(p.topicId, p.topicName);
                   return `
-                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
-  <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 pb-2 border-b border-slate-100">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm space-y-2.5 hover:border-slate-300 transition-colors">
+  <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 pb-2 border-b border-slate-100">
     <i class="fas ${iconClass} text-slate-400 text-[10px]"></i>
-    <span>${p.topicName || p.topicId}</span>
+    <span class="leading-snug">${p.topicName || p.topicId}</span>
   </div>
-  <p class="text-xs text-slate-700 leading-relaxed font-normal">${p.text}</p>
+  <p class="text-sm text-slate-700 leading-relaxed font-normal">${p.text}</p>
 </div>
                   `;
                 }).join('')
